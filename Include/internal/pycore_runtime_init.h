@@ -28,6 +28,7 @@ extern "C" {
 #include "pycore_signal.h"        // _signals_RUNTIME_INIT
 #include "pycore_tracemalloc.h"   // _tracemalloc_runtime_state_INIT
 #include "pycore_tuple.h"         // _PyTuple_HASH_EMPTY
+#include "pycore_typevarobject.h" // _Py_make_typealias()
 
 
 extern PyTypeObject _PyExc_MemoryError;
@@ -137,6 +138,7 @@ extern PyTypeObject _PyExc_MemoryError;
             .rd_seq = QSBR_INITIAL, \
         }, \
         .dtoa = _dtoa_state_INIT(&(INTERP)), \
+        .intrinsics = { [INTRINSIC_TYPEALIAS] = _Py_make_typealias }, \
         .dict_state = _dict_state_INIT, \
         .mem_free_queue = _Py_mem_free_queue_INIT(INTERP.mem_free_queue), \
         .func_state = { \

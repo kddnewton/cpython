@@ -202,7 +202,7 @@ class IsolatedCodeGenTests(CodegenTestCase):
             ('LOAD_CONST', 2),
             ('LOAD_CONST', 3),
             ('BUILD_SET', 3),
-            ('CALL_INTRINSIC_1', 12),
+            ('CALL_INTRINSIC_1', 11),
             ('JUMP', 0),
             l1,
             ('PUSH_NULL', None),
