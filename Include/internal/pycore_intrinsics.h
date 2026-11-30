@@ -28,6 +28,7 @@ typedef int (*intrinsic_func_n)(PyThreadState *, const _PyStackRef *args,
 
 enum {
     // Add CPython's N-ary intrinsics before the first extension slot.
+    INTRINSIC_TYPEALIAS,
     INTRINSIC_N_FIRST_EXTENSION
 };
 
@@ -43,10 +44,9 @@ enum {
 #define INTRINSIC_PARAMSPEC                      8
 #define INTRINSIC_TYPEVARTUPLE                   9
 #define INTRINSIC_SUBSCRIPT_GENERIC             10
-#define INTRINSIC_TYPEALIAS                     11
-#define INTRINSIC_BUILD_FROZENSET               12
+#define INTRINSIC_BUILD_FROZENSET               11
 
-#define MAX_INTRINSIC_1                         12
+#define MAX_INTRINSIC_1                         11
 
 
 /* Binary Functions: */

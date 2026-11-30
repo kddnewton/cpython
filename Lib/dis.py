@@ -14,6 +14,7 @@ from opcode import (
     _common_constants,
     _intrinsic_1_descs,
     _intrinsic_2_descs,
+    _intrinsic_n_descs,
     _special_method_names,
     _specializations,
     _specialized_opmap,
@@ -651,7 +652,8 @@ class ArgResolver:
                 slot = (arg >> 3) & 0xff
                 nargs = ((arg >> 12) << 2) | ((arg >> 1) & 3)
                 nresults = ((arg >> 10) & 2) | (arg & 1)
-                argrepr = f'intrinsic {slot}, {nargs} in, {nresults} out'
+                name = _intrinsic_n_descs.get(slot, f'intrinsic {slot}')
+                argrepr = f'{name}, {nargs} in, {nresults} out'
             elif deop == LOAD_COMMON_CONSTANT:
                 obj = _common_constants[arg]
                 argval = obj
