@@ -5,6 +5,32 @@
 #  error "this header requires Py_BUILD_CORE define"
 #endif
 
+#include "pycore_structs.h"       // _PyStackRef
+
+// CALL_INTRINSIC_N passes borrowed stack references in source order.
+// Fill results (bottom of stack first) with new references. Return 0 on
+// success or -1 with an exception set. The caller owns any results written.
+typedef int (*intrinsic_func_n)(PyThreadState *, const _PyStackRef *args,
+                                int nargs, PyObject **results, int nresults);
+
+#define INTRINSIC_N_SLOTS 256
+#define INTRINSIC_N_MAX_OUTPUTS 3
+
+// The low byte holds five slot bits, two input-count bits and one output bit.
+// Bits 8-10 extend the slot, bit 11 extends the output count, and bits 12
+// and above extend the input count.
+#define INTRINSIC_N_OPARG(slot, nargs, nresults) \
+    ((((nargs) >> 2) << 12) | (((nresults) >> 1) << 11) | \
+     ((slot) << 3) | (((nargs) & 3) << 1) | ((nresults) & 1))
+#define INTRINSIC_N_SLOT(oparg) (((oparg) >> 3) & 255)
+#define INTRINSIC_N_NARGS(oparg) ((((oparg) >> 12) << 2) | (((oparg) >> 1) & 3))
+#define INTRINSIC_N_NRESULTS(oparg) ((((oparg) >> 10) & 2) | ((oparg) & 1))
+
+enum {
+    // Add CPython's N-ary intrinsics before the first extension slot.
+    INTRINSIC_N_FIRST_EXTENSION
+};
+
 /* Unary Functions: */
 #define INTRINSIC_1_INVALID                      0
 #define INTRINSIC_PRINT                          1
