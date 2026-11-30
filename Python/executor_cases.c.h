@@ -8712,6 +8712,67 @@
             break;
         }
 
+        case _CALL_INTRINSIC_N_r00: {
+            CHECK_CURRENT_CACHED_VALUES(0);
+            ASSERT_WITHIN_STACK_BOUNDS_IGNORING_CACHE(__FILE__, __LINE__);
+            _PyStackRef *args;
+            _PyStackRef *values;
+            oparg = CURRENT_OPARG();
+            args = &stack_pointer[-(INTRINSIC_N_NARGS(oparg))];
+            values = &stack_pointer[-(INTRINSIC_N_NARGS(oparg))];
+            int index = INTRINSIC_N_SLOT(oparg);
+            int nargs = INTRINSIC_N_NARGS(oparg);
+            int nresults = INTRINSIC_N_NRESULTS(oparg);
+            PyObject *results[INTRINSIC_N_MAX_OUTPUTS] = {NULL};
+            intrinsic_func_n func = (intrinsic_func_n)FT_ATOMIC_LOAD_PTR_ACQUIRE(
+                tstate->interp->intrinsics[index]);
+            int err;
+            if (func != NULL) {
+                _PyFrame_SetStackPointer(frame, stack_pointer);
+                _PyFrame_StackPointerValidate(frame);
+                err = func(tstate, args, nargs, results, nresults);
+                _PyFrame_StackPointerInvalidate(frame);
+            }
+            else {
+                _PyFrame_SetStackPointer(frame, stack_pointer);
+                _PyFrame_StackPointerValidate(frame);
+                _PyErr_Format(tstate, PyExc_SystemError,
+                              "unassigned intrinsic slot %d", index);
+                _PyFrame_StackPointerInvalidate(frame);
+                err = -1;
+            }
+            if (err < 0) {
+                for (int i = 0; i < nresults; i++) {
+                    assert(stack_pointer == _PyFrame_GetStackPointer(frame));
+                    _PyFrame_StackPointerValidate(frame);
+                    Py_XDECREF(results[i]);
+                    _PyFrame_StackPointerInvalidate(frame);
+                }
+                SET_CURRENT_CACHED_VALUES(0);
+                JUMP_TO_ERROR();
+            }
+            for (int i = nargs; --i >= 0;) {
+                _PyStackRef arg = args[i];
+                args[i] = PyStackRef_NULL;
+                assert(stack_pointer == _PyFrame_GetStackPointer(frame));
+                _PyFrame_StackPointerValidate(frame);
+                PyStackRef_CLOSE(arg);
+                _PyFrame_StackPointerInvalidate(frame);
+            }
+            for (int i = 0; i < nresults; i++) {
+                assert(results[i] != NULL);
+                values[i] = PyStackRef_FromPyObjectSteal(results[i]);
+            }
+            _tos_cache0 = PyStackRef_ZERO_BITS;
+            _tos_cache1 = PyStackRef_ZERO_BITS;
+            _tos_cache2 = PyStackRef_ZERO_BITS;
+            SET_CURRENT_CACHED_VALUES(0);
+            stack_pointer += -(INTRINSIC_N_NARGS(oparg)) + (INTRINSIC_N_NRESULTS(oparg));
+            ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
+            ASSERT_WITHIN_STACK_BOUNDS_IGNORING_CACHE(__FILE__, __LINE__);
+            break;
+        }
+
         case _MAKE_HEAP_SAFE_r01: {
             CHECK_CURRENT_CACHED_VALUES(0);
             ASSERT_WITHIN_STACK_BOUNDS_IGNORING_CACHE(__FILE__, __LINE__);

@@ -8,6 +8,7 @@ extern "C" {
 #endif
 
 #include "pycore_ast_state.h"     // struct ast_state
+#include "pycore_intrinsics.h"    // intrinsic_func_n
 #include "pycore_llist.h"         // struct llist_node
 #include "pycore_opcode_utils.h"  // NUM_COMMON_CONSTANTS
 #include "pycore_pymath.h"        // _PY_SHORT_FLOAT_REPR
@@ -1057,6 +1058,11 @@ struct _is {
     // If this is _PyInterpreterGuard_GUARDS_NOT_ALLOWED, then finalization
     // guards can no longer be created.
     uintptr_t finalization_guards;
+
+    // Indexed by the slot encoded in CALL_INTRINSIC_N.
+    // Use FT_ATOMIC_STORE_PTR_RELEASE to publish a handler before emitting
+    // code that uses its slot. Keep the handler valid for that code's lifetime.
+    intrinsic_func_n intrinsics[INTRINSIC_N_SLOTS];
 
     /* the initial PyInterpreterState.threads.head */
     _PyThreadStateImpl _initial_thread;

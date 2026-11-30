@@ -1528,6 +1528,42 @@ dummy_func(
 
         macro(CALL_INTRINSIC_2) = _CALL_INTRINSIC_2 + POP_TOP + POP_TOP;
 
+        inst(CALL_INTRINSIC_N, (args[INTRINSIC_N_NARGS(oparg)] -- values[INTRINSIC_N_NRESULTS(oparg)])) {
+            int index = INTRINSIC_N_SLOT(oparg);
+            int nargs = INTRINSIC_N_NARGS(oparg);
+            int nresults = INTRINSIC_N_NRESULTS(oparg);
+            PyObject *results[INTRINSIC_N_MAX_OUTPUTS] = {NULL};
+            intrinsic_func_n func = (intrinsic_func_n)FT_ATOMIC_LOAD_PTR_ACQUIRE(
+                tstate->interp->intrinsics[index]);
+            int err;
+            if (func != NULL) {
+                err = func(tstate, args, nargs, results, nresults);
+            }
+            else {
+                _PyErr_Format(tstate, PyExc_SystemError,
+                              "unassigned intrinsic slot %d", index);
+                err = -1;
+            }
+            if (err < 0) {
+                for (int i = 0; i < nresults; i++) {
+                    Py_XDECREF(results[i]);
+                }
+                ERROR_NO_POP();
+            }
+            // Inputs and outputs overlap. Keep the input stack visible to
+            // finalizers until all input references have been released.
+            for (int i = nargs; --i >= 0;) {
+                _PyStackRef arg = args[i];
+                args[i] = PyStackRef_NULL;
+                PyStackRef_CLOSE(arg);
+            }
+            DEAD(args);
+            for (int i = 0; i < nresults; i++) {
+                assert(results[i] != NULL);
+                values[i] = PyStackRef_FromPyObjectSteal(results[i]);
+            }
+        }
+
         tier1 inst(RAISE_VARARGS, (args[oparg] -- )) {
             assert(oparg < 3);
             PyObject *cause = oparg == 2 ? PyStackRef_AsPyObjectSteal(args[1]) : NULL;
