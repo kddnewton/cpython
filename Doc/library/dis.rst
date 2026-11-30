@@ -1990,6 +1990,19 @@ iterations of the loop.
    .. versionchanged:: 3.16
       Added ``INTRINSIC_MATCH_CLASS_ISINSTANCE``.
 
+.. opcode:: CALL_INTRINSIC_N
+
+   Calls an intrinsic and replaces its arguments on the stack with its results.
+   Indices below 32 with up to three arguments and at most one result fit
+   in a single instruction without an :opcode:`EXTENDED_ARG` prefix.
+   In the low byte of the operand, bits 3–7 hold the low five bits of the
+   intrinsic index, bits 1–2 hold the low two bits of the argument count,
+   and bit 0 holds the low bit of the result count.
+   Bits 8–10 extend the index, bit 11 extends the result count, and bits 12
+   and above extend the argument count.
+
+   .. versionadded:: 3.16
+
 
 .. opcode:: LOAD_SPECIAL
 

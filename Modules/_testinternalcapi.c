@@ -3482,7 +3482,48 @@ static PyTypeObject SelfInterruptingContextManager_Type = {
 };
 
 
+static int
+test_intrinsic_args(PyThreadState *tstate, const _PyStackRef *args, int nargs,
+                    PyObject **results, int nresults)
+{
+    if (nresults == 0) {
+        return 0;
+    }
+    results[0] = PyLong_FromLong(nargs);
+    if (results[0] == NULL) {
+        return -1;
+    }
+    for (int i = 1; i < nresults; i++) {
+        if (i > nargs) {
+            PyErr_SetString(PyExc_ValueError, "too few test arguments");
+            return -1;
+        }
+        results[i] = PyStackRef_AsPyObjectNew(args[i - 1]);
+    }
+    return 0;
+}
+
+static PyObject *
+run_with_test_intrinsic(PyObject *module, PyObject *args)
+{
+    unsigned char index;
+    PyObject *func;
+    if (!PyArg_ParseTuple(args, "bO:run_with_test_intrinsic", &index, &func)) {
+        return NULL;
+    }
+    intrinsic_func_n *slot = &_PyInterpreterState_GET()->intrinsics[index];
+    void *expected = NULL;
+    if (!_Py_atomic_compare_exchange_ptr(slot, &expected, test_intrinsic_args)) {
+        PyErr_SetString(PyExc_RuntimeError, "test intrinsic slot is in use");
+        return NULL;
+    }
+    PyObject *res = PyObject_CallNoArgs(func);
+    _Py_atomic_store_ptr_release(slot, NULL);
+    return res;
+}
+
 static PyMethodDef module_functions[] = {
+    {"run_with_test_intrinsic", run_with_test_intrinsic, METH_VARARGS},
     {"get_configs", get_configs, METH_NOARGS},
     {"get_eval_frame_stats", get_eval_frame_stats, METH_NOARGS, NULL},
     {"get_recursion_depth", get_recursion_depth, METH_NOARGS},

@@ -77,6 +77,49 @@ class IsolatedAssembleTests(AssemblerTestCase):
         expected = {(3, 4) : 3.5, (-100, 200) : 50, (10, 18) : 14}
         self.assemble_test(insts, metadata, expected)
 
+    def test_call_intrinsic_n(self):
+        from _testinternalcapi import run_with_test_intrinsic
+
+        # Each tuple gives the slot, input count, output count and encoded operand.
+        cases = [
+            (31, 0, 1, 0xf9),
+            (31, 2, 0, 0xfc),
+            (31, 3, 1, 0xff),
+            (32, 0, 0, 0x100),
+            (31, 4, 1, 0x10f9),
+            (31, 1, 2, 0x8fa),
+            (255, 1, 3, 0xffb),
+            (255, 256, 3, 0x40ff9),
+        ]
+        for slot, nargs, nresults, operand in cases:
+            with self.subTest(slot=slot, nargs=nargs, nresults=nresults):
+                effect = dis.stack_effect(dis.opmap['CALL_INTRINSIC_N'], operand)
+                self.assertEqual(effect, nresults - nargs)
+                insts = [
+                    ('RESUME', 0),
+                    *(('LOAD_SMALL_INT', i) for i in range(nargs)),
+                    ('CALL_INTRINSIC_N', operand),
+                    ('BUILD_TUPLE', nresults) if nresults else ('LOAD_CONST', 0),
+                    ('RETURN_VALUE', None),
+                ]
+                co = self.insts_to_code_object(insts, {'consts': {None: 0}})
+                instruction, = (i for i in dis.get_instructions(co)
+                                if i.opname == 'CALL_INTRINSIC_N')
+                self.assertEqual(instruction.arg, operand)
+                prefixes = (instruction.offset - instruction.start_offset) // 2
+                self.assertEqual(prefixes, (operand.bit_length() - 1) // 8)
+                self.assertEqual(instruction.argrepr,
+                                 f'intrinsic {slot}, {nargs} in, {nresults} out')
+                func = types.FunctionType(co, {})
+                if nresults > nargs + 1:
+                    with self.assertRaisesRegex(ValueError, 'too few test arguments'):
+                        run_with_test_intrinsic(slot, func)
+                else:
+                    expected = (nargs, *range(nargs))[:nresults] if nresults else None
+                    self.assertEqual(run_with_test_intrinsic(slot, func), expected)
+                with self.assertRaisesRegex(SystemError, f'unassigned intrinsic slot {slot}'):
+                    func()
+
 
     def test_expression_with_pseudo_instruction_load_closure(self):
 
