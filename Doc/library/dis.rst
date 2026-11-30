@@ -1936,13 +1936,6 @@ iterations of the loop.
    | ``INTRINSIC_SUBSCRIPT_GENERIC``   | Returns :class:`typing.Generic`   |
    |                                   | subscripted with the argument     |
    +-----------------------------------+-----------------------------------+
-   | ``INTRINSIC_TYPEALIAS``           | Creates a                         |
-   |                                   | :class:`typing.TypeAliasType`;    |
-   |                                   | used in the :keyword:`type`       |
-   |                                   | statement. The argument is a tuple|
-   |                                   | of the type alias's name,         |
-   |                                   | type parameters, and value.       |
-   +-----------------------------------+-----------------------------------+
 
    .. versionadded:: 3.12
 
@@ -2000,6 +1993,10 @@ iterations of the loop.
    and bit 0 holds the low bit of the result count.
    Bits 8–10 extend the index, bit 11 extends the result count, and bits 12
    and above extend the argument count.
+
+   The :keyword:`type` statement uses ``INTRINSIC_TYPEALIAS`` to create a
+   :class:`typing.TypeAliasType` from the alias name, type parameters, and
+   function that computes the alias value.
 
    .. versionadded:: 3.16
 

@@ -1809,8 +1809,8 @@ codegen_typealias_body(compiler *c, stmt_ty s)
     Py_DECREF(co);
     RETURN_IF_ERROR(ret);
 
-    ADDOP_I(c, loc, BUILD_TUPLE, 3);
-    ADDOP_I(c, loc, CALL_INTRINSIC_1, INTRINSIC_TYPEALIAS);
+    ADDOP_I(c, loc, CALL_INTRINSIC_N,
+            INTRINSIC_N_OPARG(INTRINSIC_TYPEALIAS, 3, 1));
     return SUCCESS;
 }
 

@@ -1162,6 +1162,15 @@ class DisTests(DisTestBase):
         self.assertIn("CALL_INTRINSIC_2         1 (INTRINSIC_PREP_RERAISE_STAR)",
                       self.get_disassembly("try: pass\nexcept* Exception: x"))
 
+    def test_intrinsic_n(self):
+        for source in ('type A = int', 'type A[T] = list[T]'):
+            with self.subTest(source=source):
+                output = self.get_disassembly(source)
+                self.assertRegex(
+                    output, r'CALL_INTRINSIC_N\s+7 \(INTRINSIC_TYPEALIAS, 3 in, 1 out\)')
+                self.assertNotIn('EXTENDED_ARG', output)
+                self.assertNotRegex(output, r'BUILD_TUPLE\s+3\b')
+
     def test_big_linenos(self):
         def func(count):
             namespace = {}
