@@ -1967,10 +1967,6 @@ iterations of the loop.
    | ``INTRINSIC_SET_FUNCTION_TYPE_PARAMS``   | Sets the ``__type_params__``            |
    |                                          | attribute of a function.                |
    +------------------------------------------+-----------------------------------------+
-   | ``INTRINSIC_ADD_CONDITIONAL_ANNOTATION`` | Adds an annotation index to the         |
-   |                                          | ``__conditional_annotations__``         |
-   |                                          | set.                                    |
-   +------------------------------------------+-----------------------------------------+
    | ``INTRINSIC_MATCH_CLASS_ISINSTANCE``     | Do :func:`isinstance` checks for        |
    |                                          | :ref:`Class patterns <class-patterns>`. |
    +------------------------------------------+-----------------------------------------+
@@ -1998,6 +1994,10 @@ iterations of the loop.
    ``INTRINSIC_IMPORT_STAR`` implements ``from module import *``. It pops
    the module, binds the imported names in the local namespace, and pushes
    zero results.
+
+   ``INTRINSIC_ADD_CONDITIONAL_ANNOTATION`` pops an annotation index and
+   the ``__conditional_annotations__`` set, adds the index to the set, and
+   pushes zero results.
 
    .. versionadded:: 3.16
 

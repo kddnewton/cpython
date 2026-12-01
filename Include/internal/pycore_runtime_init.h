@@ -142,6 +142,7 @@ extern PyTypeObject _PyExc_MemoryError;
         .intrinsics = { \
             [INTRINSIC_TYPEALIAS] = _Py_make_typealias, \
             [INTRINSIC_IMPORT_STAR] = _PyIntrinsics_ImportStar, \
+            [INTRINSIC_ADD_CONDITIONAL_ANNOTATION] = _PyIntrinsics_AddConditionalAnnotation, \
         }, \
         .dict_state = _dict_state_INIT, \
         .mem_free_queue = _Py_mem_free_queue_INIT(INTERP.mem_free_queue), \

@@ -33,11 +33,14 @@ enum {
     // Add CPython's N-ary intrinsics before the first extension slot.
     INTRINSIC_TYPEALIAS,
     INTRINSIC_IMPORT_STAR,
+    INTRINSIC_ADD_CONDITIONAL_ANNOTATION,
     INTRINSIC_N_FIRST_EXTENSION
 };
 
 extern int _PyIntrinsics_ImportStar(PyThreadState *, const _PyStackRef *, int,
                                     PyObject **, int);
+extern int _PyIntrinsics_AddConditionalAnnotation(
+    PyThreadState *, const _PyStackRef *, int, PyObject **, int);
 
 /* Unary Functions: */
 #define INTRINSIC_1_INVALID                      0
@@ -62,10 +65,9 @@ extern int _PyIntrinsics_ImportStar(PyThreadState *, const _PyStackRef *, int,
 #define INTRINSIC_TYPEVAR_WITH_CONSTRAINTS       3
 #define INTRINSIC_SET_FUNCTION_TYPE_PARAMS       4
 #define INTRINSIC_SET_TYPEPARAM_DEFAULT          5
-#define INTRINSIC_ADD_CONDITIONAL_ANNOTATION     6
-#define INTRINSIC_MATCH_CLASS_ISINSTANCE         7
+#define INTRINSIC_MATCH_CLASS_ISINSTANCE         6
 
-#define MAX_INTRINSIC_2                          7
+#define MAX_INTRINSIC_2                          6
 
 typedef PyObject *(*intrinsic_func1)(PyThreadState* tstate, PyObject *value);
 typedef PyObject *(*intrinsic_func2)(PyThreadState* tstate, PyObject *value1, PyObject *value2);

@@ -271,21 +271,24 @@ make_typevar_with_constraints(PyThreadState* Py_UNUSED(ignored), PyObject *name,
     return _Py_make_typevar(name, NULL, evaluate_constraints);
 }
 
-static PyObject *
-add_conditional_annotation(PyThreadState* tstate, PyObject *conditional_annotations,
-                           PyObject *index)
+int
+_PyIntrinsics_AddConditionalAnnotation(PyThreadState *tstate, const _PyStackRef *args,
+                                       int nargs, PyObject **results, int nresults)
 {
+    if (nargs != 2 || nresults != 0) {
+        _PyErr_SetString(tstate, PyExc_SystemError,
+                         "invalid stack effect for INTRINSIC_ADD_CONDITIONAL_ANNOTATION");
+        return -1;
+    }
+    PyObject *conditional_annotations = PyStackRef_AsPyObjectBorrow(args[0]);
     // gh-154902: user code can rebind __conditional_annotations__ to any object
     if (!PySet_CheckExact(conditional_annotations)) {
         _PyErr_Format(tstate, PyExc_TypeError,
                       "__conditional_annotations__ must be a set, not %T",
                       conditional_annotations);
-        return NULL;
+        return -1;
     }
-    if (PySet_Add(conditional_annotations, index) < 0) {
-        return NULL;
-    }
-    Py_RETURN_NONE;
+    return PySet_Add(conditional_annotations, PyStackRef_AsPyObjectBorrow(args[1]));
 }
 
 static PyObject *
@@ -315,7 +318,6 @@ _PyIntrinsics_BinaryFunctions[] = {
     INTRINSIC_FUNC_ENTRY(INTRINSIC_TYPEVAR_WITH_CONSTRAINTS, make_typevar_with_constraints)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_SET_FUNCTION_TYPE_PARAMS, _Py_set_function_type_params)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_SET_TYPEPARAM_DEFAULT, _Py_set_typeparam_default)
-    INTRINSIC_FUNC_ENTRY(INTRINSIC_ADD_CONDITIONAL_ANNOTATION, add_conditional_annotation)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_MATCH_CLASS_ISINSTANCE, match_class_isinstance)
 };
 
