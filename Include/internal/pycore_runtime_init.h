@@ -17,6 +17,7 @@ extern "C" {
 #include "pycore_function.h"
 #include "pycore_hamt.h"          // _PyHamt_BitmapNode_Type
 #include "pycore_import.h"        // IMPORTS_INIT
+#include "pycore_intrinsics.h"    // _PyIntrinsics_ImportStar()
 #include "pycore_object.h"        // _PyObject_HEAD_INIT
 #include "pycore_obmalloc_init.h" // _obmalloc_global_state_INIT
 #include "pycore_parser.h"        // _parser_runtime_state_INIT
@@ -138,7 +139,10 @@ extern PyTypeObject _PyExc_MemoryError;
             .rd_seq = QSBR_INITIAL, \
         }, \
         .dtoa = _dtoa_state_INIT(&(INTERP)), \
-        .intrinsics = { [INTRINSIC_TYPEALIAS] = _Py_make_typealias }, \
+        .intrinsics = { \
+            [INTRINSIC_TYPEALIAS] = _Py_make_typealias, \
+            [INTRINSIC_IMPORT_STAR] = _PyIntrinsics_ImportStar, \
+        }, \
         .dict_state = _dict_state_INIT, \
         .mem_free_queue = _Py_mem_free_queue_INIT(INTERP.mem_free_queue), \
         .func_state = { \

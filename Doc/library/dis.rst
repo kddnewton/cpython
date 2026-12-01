@@ -1912,9 +1912,6 @@ iterations of the loop.
    | ``INTRINSIC_PRINT``               | Prints the argument to standard   |
    |                                   | out. Used in the REPL.            |
    +-----------------------------------+-----------------------------------+
-   | ``INTRINSIC_IMPORT_STAR``         | Performs ``import *`` for the     |
-   |                                   | named module.                     |
-   +-----------------------------------+-----------------------------------+
    | ``INTRINSIC_STOPITERATION_ERROR`` | Extracts the return value from a  |
    |                                   | ``StopIteration`` exception.      |
    +-----------------------------------+-----------------------------------+
@@ -1997,6 +1994,10 @@ iterations of the loop.
    The :keyword:`type` statement uses ``INTRINSIC_TYPEALIAS`` to create a
    :class:`typing.TypeAliasType` from the alias name, type parameters, and
    function that computes the alias value.
+
+   ``INTRINSIC_IMPORT_STAR`` implements ``from module import *``. It pops
+   the module, binds the imported names in the local namespace, and pushes
+   zero results.
 
    .. versionadded:: 3.16
 
