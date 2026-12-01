@@ -288,14 +288,13 @@ dis_kw_names = """\
 """ % (wrap_func_w_kwargs.__code__.co_firstlineno,
        wrap_func_w_kwargs.__code__.co_firstlineno + 1)
 
-dis_intrinsic_1_2 = """\
+dis_intrinsic_n_import_star = """\
   0           RESUME                   0
 
   1           LOAD_SMALL_INT           0
               LOAD_CONST               1 (('*',))
               IMPORT_NAME              2 (math + eager)
-              CALL_INTRINSIC_1         2 (INTRINSIC_IMPORT_STAR)
-              POP_TOP
+              CALL_INTRINSIC_N        10 (INTRINSIC_IMPORT_STAR, 1 in, 0 out)
               LOAD_COMMON_CONSTANT     7 (None)
               RETURN_VALUE
 """
@@ -1154,7 +1153,6 @@ class DisTests(DisTestBase):
 
     def test_intrinsic_1(self):
         # Test that argrepr is displayed for CALL_INTRINSIC_1
-        self.do_disassembly_test("from math import *", dis_intrinsic_1_2)
         self.do_disassembly_test("+a", dis_intrinsic_1_5)
         self.do_disassembly_test("(*a,)", dis_intrinsic_1_6)
 
@@ -1163,6 +1161,7 @@ class DisTests(DisTestBase):
                       self.get_disassembly("try: pass\nexcept* Exception: x"))
 
     def test_intrinsic_n(self):
+        self.do_disassembly_test("from math import *", dis_intrinsic_n_import_star)
         for source in ('type A = int', 'type A[T] = list[T]'):
             with self.subTest(source=source):
                 output = self.get_disassembly(source)
@@ -2247,7 +2246,7 @@ class InstructionTests(InstructionTestCase):
         self.assertEqual(f(opcode.opmap["COMPARE_OP"], 3, *args), ('<', '<'))
         self.assertEqual(f(opcode.opmap["SET_FUNCTION_ATTRIBUTE"], 2, *args), (2, 'kwdefaults'))
         self.assertEqual(f(opcode.opmap["BINARY_OP"], 3, *args), (3, '<<'))
-        self.assertEqual(f(opcode.opmap["CALL_INTRINSIC_1"], 2, *args), (2, 'INTRINSIC_IMPORT_STAR'))
+        self.assertEqual(f(opcode.opmap["CALL_INTRINSIC_1"], 2, *args), (2, 'INTRINSIC_BUILD_FROZENSET'))
 
     def test_custom_arg_resolver(self):
         class MyArgResolver(dis.ArgResolver):

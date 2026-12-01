@@ -1,5 +1,8 @@
 #ifndef Py_INTERNAL_INTRINSIC_H
 #define Py_INTERNAL_INTRINSIC_H
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #ifndef Py_BUILD_CORE
 #  error "this header requires Py_BUILD_CORE define"
@@ -29,13 +32,17 @@ typedef int (*intrinsic_func_n)(PyThreadState *, const _PyStackRef *args,
 enum {
     // Add CPython's N-ary intrinsics before the first extension slot.
     INTRINSIC_TYPEALIAS,
+    INTRINSIC_IMPORT_STAR,
     INTRINSIC_N_FIRST_EXTENSION
 };
+
+extern int _PyIntrinsics_ImportStar(PyThreadState *, const _PyStackRef *, int,
+                                    PyObject **, int);
 
 /* Unary Functions: */
 #define INTRINSIC_1_INVALID                      0
 #define INTRINSIC_PRINT                          1
-#define INTRINSIC_IMPORT_STAR                    2
+#define INTRINSIC_BUILD_FROZENSET                2
 #define INTRINSIC_STOPITERATION_ERROR            3
 #define INTRINSIC_ASYNC_GEN_WRAP                 4
 #define INTRINSIC_UNARY_POSITIVE                 5
@@ -44,9 +51,8 @@ enum {
 #define INTRINSIC_PARAMSPEC                      8
 #define INTRINSIC_TYPEVARTUPLE                   9
 #define INTRINSIC_SUBSCRIPT_GENERIC             10
-#define INTRINSIC_BUILD_FROZENSET               11
 
-#define MAX_INTRINSIC_1                         11
+#define MAX_INTRINSIC_1                         10
 
 
 /* Binary Functions: */
@@ -77,4 +83,7 @@ typedef struct {
 PyAPI_DATA(const intrinsic_func1_info) _PyIntrinsics_UnaryFunctions[];
 PyAPI_DATA(const intrinsic_func2_info) _PyIntrinsics_BinaryFunctions[];
 
+#ifdef __cplusplus
+}
+#endif
 #endif  // !Py_INTERNAL_INTRINSIC_H
