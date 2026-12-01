@@ -309,6 +309,7 @@ Known values:
     Python 3.16a3 3709 (Add CALL_INTRINSIC_N)
     Python 3.16a3 3710 (Move INTRINSIC_TYPEALIAS to CALL_INTRINSIC_N)
     Python 3.16a3 3711 (Move INTRINSIC_IMPORT_STAR to CALL_INTRINSIC_N)
+    Python 3.16a3 3712 (Move INTRINSIC_ADD_CONDITIONAL_ANNOTATION to CALL_INTRINSIC_N)
 
     Python 3.17 will start with 3750
 
@@ -318,7 +319,7 @@ Known values:
 
 */
 
-#define PYC_MAGIC_NUMBER 3711
+#define PYC_MAGIC_NUMBER 3712
 /* This is equivalent to converting PYC_MAGIC_NUMBER to 2 bytes
    (little-endian) and then appending b'\r\n'. */
 #define PYC_MAGIC_NUMBER_TOKEN \
