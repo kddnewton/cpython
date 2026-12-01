@@ -394,13 +394,11 @@ dis_annot_stmt_str = """\
                STORE_NAME               1 (x)
                LOAD_NAME                0 (__conditional_annotations__)
                LOAD_SMALL_INT           0
-               CALL_INTRINSIC_2         6 (INTRINSIC_ADD_CONDITIONAL_ANNOTATION)
-               POP_TOP
+               CALL_INTRINSIC_N        20 (INTRINSIC_ADD_CONDITIONAL_ANNOTATION, 2 in, 0 out)
 
    3           LOAD_NAME                0 (__conditional_annotations__)
                LOAD_SMALL_INT           1
-               CALL_INTRINSIC_2         6 (INTRINSIC_ADD_CONDITIONAL_ANNOTATION)
-               POP_TOP
+               CALL_INTRINSIC_N        20 (INTRINSIC_ADD_CONDITIONAL_ANNOTATION, 2 in, 0 out)
 
    4           LOAD_SMALL_INT           1
                LOAD_NAME                2 (lst)
