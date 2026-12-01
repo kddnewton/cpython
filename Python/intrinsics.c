@@ -121,23 +121,26 @@ import_all_from(PyThreadState *tstate, PyObject *locals, PyObject *v)
     return err;
 }
 
-static PyObject *
-import_star(PyThreadState* tstate, PyObject *from)
+int
+_PyIntrinsics_ImportStar(PyThreadState *tstate, const _PyStackRef *args,
+                         int nargs, PyObject **results, int nresults)
 {
+    if (nargs != 1 || nresults != 0) {
+        _PyErr_SetString(tstate, PyExc_SystemError,
+                         "invalid stack effect for INTRINSIC_IMPORT_STAR");
+        return -1;
+    }
     _PyInterpreterFrame *frame = tstate->current_frame;
 
     PyObject *locals = _PyFrame_GetLocals(frame);
     if (locals == NULL) {
         _PyErr_SetString(tstate, PyExc_SystemError,
-                            "no locals found during 'import *'");
-        return NULL;
+                         "no locals found during 'import *'");
+        return -1;
     }
-    int err = import_all_from(tstate, locals, from);
+    int err = import_all_from(tstate, locals, PyStackRef_AsPyObjectBorrow(args[0]));
     Py_DECREF(locals);
-    if (err < 0) {
-        return NULL;
-    }
-    Py_RETURN_NONE;
+    return err;
 }
 
 static PyObject *
@@ -224,7 +227,7 @@ const intrinsic_func1_info
 _PyIntrinsics_UnaryFunctions[] = {
     INTRINSIC_FUNC_ENTRY(INTRINSIC_1_INVALID, no_intrinsic1)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_PRINT, print_expr)
-    INTRINSIC_FUNC_ENTRY(INTRINSIC_IMPORT_STAR, import_star)
+    INTRINSIC_FUNC_ENTRY(INTRINSIC_FREEZE_SET, freeze_set)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_STOPITERATION_ERROR, stopiteration_error)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_ASYNC_GEN_WRAP, _PyAsyncGenValueWrapperNew)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_UNARY_POSITIVE, unary_pos)
@@ -233,7 +236,6 @@ _PyIntrinsics_UnaryFunctions[] = {
     INTRINSIC_FUNC_ENTRY(INTRINSIC_PARAMSPEC, _Py_make_paramspec)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_TYPEVARTUPLE, _Py_make_typevartuple)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_SUBSCRIPT_GENERIC, _Py_subscript_generic)
-    INTRINSIC_FUNC_ENTRY(INTRINSIC_FREEZE_SET, freeze_set)
 };
 
 

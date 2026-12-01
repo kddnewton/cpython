@@ -3038,8 +3038,8 @@ codegen_from_import(compiler *c, stmt_ty s)
 
         if (i == 0 && PyUnicode_READ_CHAR(alias->name, 0) == '*') {
             assert(n == 1);
-            ADDOP_I(c, LOC(s), CALL_INTRINSIC_1, INTRINSIC_IMPORT_STAR);
-            ADDOP(c, NO_LOCATION, POP_TOP);
+            ADDOP_I(c, LOC(s), CALL_INTRINSIC_N,
+                    INTRINSIC_N_OPARG(INTRINSIC_IMPORT_STAR, 1, 0));
             return SUCCESS;
         }
 
