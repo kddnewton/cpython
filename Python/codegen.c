@@ -1809,8 +1809,8 @@ codegen_typealias_body(compiler *c, stmt_ty s)
     Py_DECREF(co);
     RETURN_IF_ERROR(ret);
 
-    ADDOP_I(c, loc, BUILD_TUPLE, 3);
-    ADDOP_I(c, loc, CALL_INTRINSIC_1, INTRINSIC_TYPEALIAS);
+    ADDOP_I(c, loc, CALL_INTRINSIC_N,
+            INTRINSIC_N_OPARG(INTRINSIC_TYPEALIAS, 3, 1));
     return SUCCESS;
 }
 
@@ -3038,8 +3038,8 @@ codegen_from_import(compiler *c, stmt_ty s)
 
         if (i == 0 && PyUnicode_READ_CHAR(alias->name, 0) == '*') {
             assert(n == 1);
-            ADDOP_I(c, LOC(s), CALL_INTRINSIC_1, INTRINSIC_IMPORT_STAR);
-            ADDOP(c, NO_LOCATION, POP_TOP);
+            ADDOP_I(c, LOC(s), CALL_INTRINSIC_N,
+                    INTRINSIC_N_OPARG(INTRINSIC_IMPORT_STAR, 1, 0));
             return SUCCESS;
         }
 
@@ -5816,10 +5816,8 @@ codegen_annassign(compiler *c, stmt_ty s)
                         ADDOP_NAME(c, loc, LOAD_NAME, &_Py_ID(__conditional_annotations__), names);
                     }
                     ADDOP_LOAD_CONST_NEW(c, loc, conditional_annotation_index);
-                    // gh-154902: change SET_ADD to new INTRINSIC_ADD_CONDITIONAL_ANNOTATION intrinsic
-                    ADDOP_I(c, loc, CALL_INTRINSIC_2,
-                            INTRINSIC_ADD_CONDITIONAL_ANNOTATION);
-                    ADDOP(c, loc, POP_TOP);
+                    ADDOP_I(c, loc, CALL_INTRINSIC_N,
+                            INTRINSIC_N_OPARG(INTRINSIC_ADD_CONDITIONAL_ANNOTATION, 2, 0));
                 }
             }
         }

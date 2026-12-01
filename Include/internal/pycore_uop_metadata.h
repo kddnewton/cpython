@@ -163,6 +163,7 @@ const uint32_t _PyUop_Flags[MAX_UOP_ID+1] = {
     [_DELETE_SUBSCR] = HAS_ERROR_FLAG | HAS_ESCAPES_FLAG,
     [_CALL_INTRINSIC_1] = HAS_ARG_FLAG | HAS_ERROR_FLAG | HAS_ERROR_NO_POP_FLAG | HAS_ESCAPES_FLAG,
     [_CALL_INTRINSIC_2] = HAS_ARG_FLAG | HAS_ERROR_FLAG | HAS_ERROR_NO_POP_FLAG | HAS_ESCAPES_FLAG,
+    [_CALL_INTRINSIC_N] = HAS_ARG_FLAG | HAS_ERROR_FLAG | HAS_ERROR_NO_POP_FLAG | HAS_ESCAPES_FLAG,
     [_MAKE_HEAP_SAFE] = 0,
     [_RETURN_VALUE] = HAS_ESCAPES_FLAG | HAS_SYNC_SP_FLAG | HAS_NEEDS_GUARD_IP_FLAG,
     [_GET_AITER] = HAS_ERROR_FLAG | HAS_ESCAPES_FLAG,
@@ -1596,6 +1597,15 @@ const _PyUopCachingInfo _PyUop_Caching[MAX_UOP_ID+1] = {
             { -1, -1, -1 },
             { -1, -1, -1 },
             { 3, 2, _CALL_INTRINSIC_2_r23 },
+            { -1, -1, -1 },
+        },
+    },
+    [_CALL_INTRINSIC_N] = {
+        .best = { 0, 0, 0, 0 },
+        .entries = {
+            { 0, 0, _CALL_INTRINSIC_N_r00 },
+            { -1, -1, -1 },
+            { -1, -1, -1 },
             { -1, -1, -1 },
         },
     },
@@ -4277,6 +4287,7 @@ const uint16_t _PyUop_Uncached[MAX_UOP_REGS_ID+1] = {
     [_DELETE_SUBSCR_r20] = _DELETE_SUBSCR,
     [_CALL_INTRINSIC_1_r12] = _CALL_INTRINSIC_1,
     [_CALL_INTRINSIC_2_r23] = _CALL_INTRINSIC_2,
+    [_CALL_INTRINSIC_N_r00] = _CALL_INTRINSIC_N,
     [_MAKE_HEAP_SAFE_r01] = _MAKE_HEAP_SAFE,
     [_MAKE_HEAP_SAFE_r11] = _MAKE_HEAP_SAFE,
     [_MAKE_HEAP_SAFE_r22] = _MAKE_HEAP_SAFE,
@@ -5014,6 +5025,8 @@ const char *const _PyOpcode_uop_name[MAX_UOP_REGS_ID+1] = {
     [_CALL_INTRINSIC_1_r12] = "_CALL_INTRINSIC_1_r12",
     [_CALL_INTRINSIC_2] = "_CALL_INTRINSIC_2",
     [_CALL_INTRINSIC_2_r23] = "_CALL_INTRINSIC_2_r23",
+    [_CALL_INTRINSIC_N] = "_CALL_INTRINSIC_N",
+    [_CALL_INTRINSIC_N_r00] = "_CALL_INTRINSIC_N_r00",
     [_CALL_ISINSTANCE] = "_CALL_ISINSTANCE",
     [_CALL_ISINSTANCE_r31] = "_CALL_ISINSTANCE_r31",
     [_CALL_KW_NON_PY] = "_CALL_KW_NON_PY",
@@ -6454,6 +6467,8 @@ int _PyUop_num_popped(int opcode, int oparg)
             return 1;
         case _CALL_INTRINSIC_2:
             return 2;
+        case _CALL_INTRINSIC_N:
+            return (INTRINSIC_N_NARGS(oparg));
         case _MAKE_HEAP_SAFE:
             return 0;
         case _RETURN_VALUE:

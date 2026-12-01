@@ -121,23 +121,26 @@ import_all_from(PyThreadState *tstate, PyObject *locals, PyObject *v)
     return err;
 }
 
-static PyObject *
-import_star(PyThreadState* tstate, PyObject *from)
+int
+_PyIntrinsics_ImportStar(PyThreadState *tstate, const _PyStackRef *args,
+                         int nargs, PyObject **results, int nresults)
 {
+    if (nargs != 1 || nresults != 0) {
+        _PyErr_SetString(tstate, PyExc_SystemError,
+                         "invalid stack effect for INTRINSIC_IMPORT_STAR");
+        return -1;
+    }
     _PyInterpreterFrame *frame = tstate->current_frame;
 
     PyObject *locals = _PyFrame_GetLocals(frame);
     if (locals == NULL) {
         _PyErr_SetString(tstate, PyExc_SystemError,
-                            "no locals found during 'import *'");
-        return NULL;
+                         "no locals found during 'import *'");
+        return -1;
     }
-    int err = import_all_from(tstate, locals, from);
+    int err = import_all_from(tstate, locals, PyStackRef_AsPyObjectBorrow(args[0]));
     Py_DECREF(locals);
-    if (err < 0) {
-        return NULL;
-    }
-    Py_RETURN_NONE;
+    return err;
 }
 
 static PyObject *
@@ -224,7 +227,7 @@ const intrinsic_func1_info
 _PyIntrinsics_UnaryFunctions[] = {
     INTRINSIC_FUNC_ENTRY(INTRINSIC_1_INVALID, no_intrinsic1)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_PRINT, print_expr)
-    INTRINSIC_FUNC_ENTRY(INTRINSIC_IMPORT_STAR, import_star)
+    INTRINSIC_FUNC_ENTRY(INTRINSIC_FREEZE_SET, freeze_set)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_STOPITERATION_ERROR, stopiteration_error)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_ASYNC_GEN_WRAP, _PyAsyncGenValueWrapperNew)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_UNARY_POSITIVE, unary_pos)
@@ -233,8 +236,6 @@ _PyIntrinsics_UnaryFunctions[] = {
     INTRINSIC_FUNC_ENTRY(INTRINSIC_PARAMSPEC, _Py_make_paramspec)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_TYPEVARTUPLE, _Py_make_typevartuple)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_SUBSCRIPT_GENERIC, _Py_subscript_generic)
-    INTRINSIC_FUNC_ENTRY(INTRINSIC_TYPEALIAS, _Py_make_typealias)
-    INTRINSIC_FUNC_ENTRY(INTRINSIC_FREEZE_SET, freeze_set)
 };
 
 
@@ -270,21 +271,24 @@ make_typevar_with_constraints(PyThreadState* Py_UNUSED(ignored), PyObject *name,
     return _Py_make_typevar(name, NULL, evaluate_constraints);
 }
 
-static PyObject *
-add_conditional_annotation(PyThreadState* tstate, PyObject *conditional_annotations,
-                           PyObject *index)
+int
+_PyIntrinsics_AddConditionalAnnotation(PyThreadState *tstate, const _PyStackRef *args,
+                                       int nargs, PyObject **results, int nresults)
 {
+    if (nargs != 2 || nresults != 0) {
+        _PyErr_SetString(tstate, PyExc_SystemError,
+                         "invalid stack effect for INTRINSIC_ADD_CONDITIONAL_ANNOTATION");
+        return -1;
+    }
+    PyObject *conditional_annotations = PyStackRef_AsPyObjectBorrow(args[0]);
     // gh-154902: user code can rebind __conditional_annotations__ to any object
     if (!PySet_CheckExact(conditional_annotations)) {
         _PyErr_Format(tstate, PyExc_TypeError,
                       "__conditional_annotations__ must be a set, not %T",
                       conditional_annotations);
-        return NULL;
+        return -1;
     }
-    if (PySet_Add(conditional_annotations, index) < 0) {
-        return NULL;
-    }
-    Py_RETURN_NONE;
+    return PySet_Add(conditional_annotations, PyStackRef_AsPyObjectBorrow(args[1]));
 }
 
 static PyObject *
@@ -314,7 +318,6 @@ _PyIntrinsics_BinaryFunctions[] = {
     INTRINSIC_FUNC_ENTRY(INTRINSIC_TYPEVAR_WITH_CONSTRAINTS, make_typevar_with_constraints)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_SET_FUNCTION_TYPE_PARAMS, _Py_set_function_type_params)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_SET_TYPEPARAM_DEFAULT, _Py_set_typeparam_default)
-    INTRINSIC_FUNC_ENTRY(INTRINSIC_ADD_CONDITIONAL_ANNOTATION, add_conditional_annotation)
     INTRINSIC_FUNC_ENTRY(INTRINSIC_MATCH_CLASS_ISINSTANCE, match_class_isinstance)
 };
 

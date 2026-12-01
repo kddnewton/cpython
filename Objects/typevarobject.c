@@ -2260,15 +2260,20 @@ PyTypeObject _PyTypeAlias_Type = {
     .tp_as_mapping = &typealias_as_mapping,
 };
 
-PyObject *
-_Py_make_typealias(PyThreadState* unused, PyObject *args)
+int
+_Py_make_typealias(PyThreadState *tstate, const _PyStackRef *args, int nargs,
+                   PyObject **results, int nresults)
 {
-    assert(PyTuple_Check(args));
-    assert(PyTuple_GET_SIZE(args) == 3);
-    PyObject *name = PyTuple_GET_ITEM(args, 0);
+    if (nargs != 3 || nresults != 1) {
+        PyErr_SetString(PyExc_SystemError,
+                        "invalid stack effect for INTRINSIC_TYPEALIAS");
+        return -1;
+    }
+    PyObject *name = PyStackRef_AsPyObjectBorrow(args[0]);
     assert(PyUnicode_Check(name));
-    PyObject *type_params = typealias_convert_type_params(PyTuple_GET_ITEM(args, 1));
-    PyObject *compute_value = PyTuple_GET_ITEM(args, 2);
+    PyObject *type_params = typealias_convert_type_params(
+        PyStackRef_AsPyObjectBorrow(args[1]));
+    PyObject *compute_value = PyStackRef_AsPyObjectBorrow(args[2]);
     assert(PyFunction_Check(compute_value));
 
     PyFunctionObject *compute_func = (PyFunctionObject *)compute_value;
@@ -2276,8 +2281,9 @@ _Py_make_typealias(PyThreadState* unused, PyObject *args)
     PyObject *qualname = code_obj->co_qualname;
     assert(qualname != NULL);
 
-    return (PyObject *)typealias_alloc(
+    results[0] = (PyObject *)typealias_alloc(
         name, qualname, type_params, compute_value, NULL, NULL);
+    return results[0] == NULL ? -1 : 0;
 }
 
 PyDoc_STRVAR(generic_doc,

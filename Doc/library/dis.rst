@@ -1912,9 +1912,6 @@ iterations of the loop.
    | ``INTRINSIC_PRINT``               | Prints the argument to standard   |
    |                                   | out. Used in the REPL.            |
    +-----------------------------------+-----------------------------------+
-   | ``INTRINSIC_IMPORT_STAR``         | Performs ``import *`` for the     |
-   |                                   | named module.                     |
-   +-----------------------------------+-----------------------------------+
    | ``INTRINSIC_STOPITERATION_ERROR`` | Extracts the return value from a  |
    |                                   | ``StopIteration`` exception.      |
    +-----------------------------------+-----------------------------------+
@@ -1935,13 +1932,6 @@ iterations of the loop.
    +-----------------------------------+-----------------------------------+
    | ``INTRINSIC_SUBSCRIPT_GENERIC``   | Returns :class:`typing.Generic`   |
    |                                   | subscripted with the argument     |
-   +-----------------------------------+-----------------------------------+
-   | ``INTRINSIC_TYPEALIAS``           | Creates a                         |
-   |                                   | :class:`typing.TypeAliasType`;    |
-   |                                   | used in the :keyword:`type`       |
-   |                                   | statement. The argument is a tuple|
-   |                                   | of the type alias's name,         |
-   |                                   | type parameters, and value.       |
    +-----------------------------------+-----------------------------------+
 
    .. versionadded:: 3.12
@@ -1977,10 +1967,6 @@ iterations of the loop.
    | ``INTRINSIC_SET_FUNCTION_TYPE_PARAMS``   | Sets the ``__type_params__``            |
    |                                          | attribute of a function.                |
    +------------------------------------------+-----------------------------------------+
-   | ``INTRINSIC_ADD_CONDITIONAL_ANNOTATION`` | Adds an annotation index to the         |
-   |                                          | ``__conditional_annotations__``         |
-   |                                          | set.                                    |
-   +------------------------------------------+-----------------------------------------+
    | ``INTRINSIC_MATCH_CLASS_ISINSTANCE``     | Do :func:`isinstance` checks for        |
    |                                          | :ref:`Class patterns <class-patterns>`. |
    +------------------------------------------+-----------------------------------------+
@@ -1989,6 +1975,31 @@ iterations of the loop.
 
    .. versionchanged:: 3.16
       Added ``INTRINSIC_MATCH_CLASS_ISINSTANCE``.
+
+.. opcode:: CALL_INTRINSIC_N
+
+   Calls an intrinsic and replaces its arguments on the stack with its results.
+   Indices below 32 with up to three arguments and at most one result fit
+   in a single instruction without an :opcode:`EXTENDED_ARG` prefix.
+   In the low byte of the operand, bits 3–7 hold the low five bits of the
+   intrinsic index, bits 1–2 hold the low two bits of the argument count,
+   and bit 0 holds the low bit of the result count.
+   Bits 8–10 extend the index, bit 11 extends the result count, and bits 12
+   and above extend the argument count.
+
+   The :keyword:`type` statement uses ``INTRINSIC_TYPEALIAS`` to create a
+   :class:`typing.TypeAliasType` from the alias name, type parameters, and
+   function that computes the alias value.
+
+   ``INTRINSIC_IMPORT_STAR`` implements ``from module import *``. It pops
+   the module, binds the imported names in the local namespace, and pushes
+   zero results.
+
+   ``INTRINSIC_ADD_CONDITIONAL_ANNOTATION`` pops an annotation index and
+   the ``__conditional_annotations__`` set, adds the index to the set, and
+   pushes zero results.
+
+   .. versionadded:: 3.16
 
 
 .. opcode:: LOAD_SPECIAL
