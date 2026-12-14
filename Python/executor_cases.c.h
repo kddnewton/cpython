@@ -8723,8 +8723,7 @@
             int index = INTRINSIC_N_SLOT(oparg);
             int nargs = INTRINSIC_N_NARGS(oparg);
             int nresults = INTRINSIC_N_NRESULTS(oparg);
-            intrinsic_func_n func = (intrinsic_func_n)FT_ATOMIC_LOAD_PTR_ACQUIRE(
-                tstate->interp->intrinsics[index]);
+            intrinsic_func_n func = tstate->interp->intrinsics[index];
             if (func == NULL) {
                 _PyFrame_SetStackPointer(frame, stack_pointer);
                 _PyFrame_StackPointerValidate(frame);

@@ -1065,8 +1065,9 @@ struct _is {
     uintptr_t finalization_guards;
 
     // Indexed by the slot encoded in CALL_INTRINSIC_N.
-    // Use FT_ATOMIC_STORE_PTR_RELEASE to publish a handler before emitting
-    // code that uses its slot. Keep the handler valid for that code's lifetime.
+    // Set slots during interpreter initialization or with the interpreter's
+    // threads stopped by _PyEval_StopTheWorld(). Keep each handler valid
+    // for the lifetime of the code that uses its slot.
     intrinsic_func_n intrinsics[INTRINSIC_N_SLOTS];
 
     /* the initial PyInterpreterState.threads.head */

@@ -1532,8 +1532,7 @@ dummy_func(
             int index = INTRINSIC_N_SLOT(oparg);
             int nargs = INTRINSIC_N_NARGS(oparg);
             int nresults = INTRINSIC_N_NRESULTS(oparg);
-            intrinsic_func_n func = (intrinsic_func_n)FT_ATOMIC_LOAD_PTR_ACQUIRE(
-                tstate->interp->intrinsics[index]);
+            intrinsic_func_n func = tstate->interp->intrinsics[index];
             if (func == NULL) {
                 _PyErr_Format(tstate, PyExc_SystemError,
                               "unassigned intrinsic slot %d", index);

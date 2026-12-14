@@ -3511,14 +3511,21 @@ run_with_test_intrinsic(PyObject *module, PyObject *args)
     if (!PyArg_ParseTuple(args, "bO:run_with_test_intrinsic", &index, &func)) {
         return NULL;
     }
-    intrinsic_func_n *slot = &_PyInterpreterState_GET()->intrinsics[index];
-    void *expected = NULL;
-    if (!_Py_atomic_compare_exchange_ptr(slot, &expected, test_intrinsic_args)) {
+    PyInterpreterState *interp = _PyInterpreterState_GET();
+    _PyEval_StopTheWorld(interp);
+    if (interp->intrinsics[index] != NULL) {
+        _PyEval_StartTheWorld(interp);
         PyErr_SetString(PyExc_RuntimeError, "test intrinsic slot is in use");
         return NULL;
     }
+    interp->intrinsics[index] = test_intrinsic_args;
+    _PyEval_StartTheWorld(interp);
+
     PyObject *res = PyObject_CallNoArgs(func);
-    _Py_atomic_store_ptr_release(slot, NULL);
+
+    _PyEval_StopTheWorld(interp);
+    interp->intrinsics[index] = NULL;
+    _PyEval_StartTheWorld(interp);
     return res;
 }
 

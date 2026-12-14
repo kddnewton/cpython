@@ -121,6 +121,18 @@ class IsolatedAssembleTests(AssemblerTestCase):
                 with self.assertRaisesRegex(SystemError, f'unassigned intrinsic slot {slot}'):
                     func()
 
+    def test_call_intrinsic_n_slot_in_use(self):
+        from _testinternalcapi import run_with_test_intrinsic
+
+        slot = 30
+
+        def register_again():
+            run_with_test_intrinsic(slot, self.fail)
+
+        with self.assertRaisesRegex(RuntimeError, 'test intrinsic slot is in use'):
+            run_with_test_intrinsic(slot, register_again)
+        self.assertIsNone(run_with_test_intrinsic(slot, lambda: None))
+
 
     def test_expression_with_pseudo_instruction_load_closure(self):
 
