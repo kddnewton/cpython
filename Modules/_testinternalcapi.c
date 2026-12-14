@@ -3489,15 +3489,15 @@ test_intrinsic_args(PyThreadState *tstate, const _PyStackRef *args, int nargs,
     if (nresults == 0) {
         return 0;
     }
+    if (nresults > nargs + 1) {
+        PyErr_SetString(PyExc_ValueError, "too few test arguments");
+        return -1;
+    }
     results[0] = PyLong_FromLong(nargs);
     if (results[0] == NULL) {
         return -1;
     }
     for (int i = 1; i < nresults; i++) {
-        if (i > nargs) {
-            PyErr_SetString(PyExc_ValueError, "too few test arguments");
-            return -1;
-        }
         results[i] = PyStackRef_AsPyObjectNew(args[i - 1]);
     }
     return 0;

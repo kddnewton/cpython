@@ -11,8 +11,9 @@ extern "C" {
 #include "pycore_structs.h"       // _PyStackRef
 
 // CALL_INTRINSIC_N passes borrowed stack references in source order.
-// Fill results (bottom of stack first) with new references. Return 0 on
-// success or -1 with an exception set. The caller owns any results written.
+// The results array is uninitialized. On success, fill all nresults slots with
+// new references (bottom of stack first) and return 0. On error, release any
+// partial results and return -1 with an exception set.
 typedef int (*intrinsic_func_n)(PyThreadState *, const _PyStackRef *args,
                                 int nargs, PyObject **results, int nresults);
 

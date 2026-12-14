@@ -88,6 +88,7 @@ class IsolatedAssembleTests(AssemblerTestCase):
             (32, 0, 0, 0x100),
             (31, 4, 1, 0x10f9),
             (31, 1, 2, 0x8fa),
+            (31, 0, 2, 0x8f8),
             (255, 1, 3, 0xffb),
             (255, 256, 3, 0x40ff9),
         ]

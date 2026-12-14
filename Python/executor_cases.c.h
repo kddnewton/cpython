@@ -8723,31 +8723,23 @@
             int index = INTRINSIC_N_SLOT(oparg);
             int nargs = INTRINSIC_N_NARGS(oparg);
             int nresults = INTRINSIC_N_NRESULTS(oparg);
-            PyObject *results[INTRINSIC_N_MAX_OUTPUTS] = {NULL};
             intrinsic_func_n func = (intrinsic_func_n)FT_ATOMIC_LOAD_PTR_ACQUIRE(
                 tstate->interp->intrinsics[index]);
-            int err;
-            if (func != NULL) {
-                _PyFrame_SetStackPointer(frame, stack_pointer);
-                _PyFrame_StackPointerValidate(frame);
-                err = func(tstate, args, nargs, results, nresults);
-                _PyFrame_StackPointerInvalidate(frame);
-            }
-            else {
+            if (func == NULL) {
                 _PyFrame_SetStackPointer(frame, stack_pointer);
                 _PyFrame_StackPointerValidate(frame);
                 _PyErr_Format(tstate, PyExc_SystemError,
                               "unassigned intrinsic slot %d", index);
                 _PyFrame_StackPointerInvalidate(frame);
-                err = -1;
+                SET_CURRENT_CACHED_VALUES(0);
+                JUMP_TO_ERROR();
             }
+            PyObject *results[INTRINSIC_N_MAX_OUTPUTS];
+            _PyFrame_SetStackPointer(frame, stack_pointer);
+            _PyFrame_StackPointerValidate(frame);
+            int err = func(tstate, args, nargs, results, nresults);
+            _PyFrame_StackPointerInvalidate(frame);
             if (err < 0) {
-                for (int i = 0; i < nresults; i++) {
-                    assert(stack_pointer == _PyFrame_GetStackPointer(frame));
-                    _PyFrame_StackPointerValidate(frame);
-                    Py_XDECREF(results[i]);
-                    _PyFrame_StackPointerInvalidate(frame);
-                }
                 SET_CURRENT_CACHED_VALUES(0);
                 JUMP_TO_ERROR();
             }
