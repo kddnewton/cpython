@@ -14,6 +14,7 @@ from opcode import (
     _common_constants,
     _intrinsic_1_descs,
     _intrinsic_2_descs,
+    _intrinsic_n_descs,
     _special_method_names,
     _specializations,
     _specialized_opmap,
@@ -46,6 +47,7 @@ LOAD_ATTR = opmap['LOAD_ATTR']
 LOAD_SUPER_ATTR = opmap['LOAD_SUPER_ATTR']
 CALL_INTRINSIC_1 = opmap['CALL_INTRINSIC_1']
 CALL_INTRINSIC_2 = opmap['CALL_INTRINSIC_2']
+CALL_INTRINSIC_N = opmap['CALL_INTRINSIC_N']
 LOAD_COMMON_CONSTANT = opmap['LOAD_COMMON_CONSTANT']
 LOAD_SPECIAL = opmap['LOAD_SPECIAL']
 LOAD_FAST_LOAD_FAST = opmap['LOAD_FAST_LOAD_FAST']
@@ -646,6 +648,12 @@ class ArgResolver:
                 argrepr = _intrinsic_1_descs[arg]
             elif deop == CALL_INTRINSIC_2:
                 argrepr = _intrinsic_2_descs[arg]
+            elif deop == CALL_INTRINSIC_N:
+                slot = (arg >> 3) & 0xff
+                nargs = ((arg >> 12) << 2) | ((arg >> 1) & 3)
+                nresults = ((arg >> 10) & 2) | (arg & 1)
+                name = _intrinsic_n_descs.get(slot, f'intrinsic {slot}')
+                argrepr = f'{name}, {nargs} in, {nresults} out'
             elif deop == LOAD_COMMON_CONSTANT:
                 obj = _common_constants[arg]
                 argval = obj

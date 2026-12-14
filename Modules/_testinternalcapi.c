@@ -3482,7 +3482,55 @@ static PyTypeObject SelfInterruptingContextManager_Type = {
 };
 
 
+static int
+test_intrinsic_args(PyThreadState *tstate, const _PyStackRef *args, int nargs,
+                    PyObject **results, int nresults)
+{
+    if (nresults == 0) {
+        return 0;
+    }
+    if (nresults > nargs + 1) {
+        PyErr_SetString(PyExc_ValueError, "too few test arguments");
+        return -1;
+    }
+    results[0] = PyLong_FromLong(nargs);
+    if (results[0] == NULL) {
+        return -1;
+    }
+    for (int i = 1; i < nresults; i++) {
+        results[i] = PyStackRef_AsPyObjectNew(args[i - 1]);
+    }
+    return 0;
+}
+
+static PyObject *
+run_with_test_intrinsic(PyObject *module, PyObject *args)
+{
+    unsigned char index;
+    PyObject *func;
+    if (!PyArg_ParseTuple(args, "bO:run_with_test_intrinsic", &index, &func)) {
+        return NULL;
+    }
+    PyInterpreterState *interp = _PyInterpreterState_GET();
+    _PyEval_StopTheWorld(interp);
+    if (interp->intrinsics[index] != NULL) {
+        _PyEval_StartTheWorld(interp);
+        PyErr_SetString(PyExc_RuntimeError, "test intrinsic slot is in use");
+        return NULL;
+    }
+    interp->intrinsics[index] = test_intrinsic_args;
+    _PyEval_StartTheWorld(interp);
+
+    PyObject *res = PyObject_CallNoArgs(func);
+
+    _PyEval_StopTheWorld(interp);
+    interp->intrinsics[index] = NULL;
+    _PyEval_StartTheWorld(interp);
+    return res;
+}
+
 static PyMethodDef module_functions[] = {
+    {"run_with_test_intrinsic", run_with_test_intrinsic, METH_VARARGS},
     {"get_configs", get_configs, METH_NOARGS},
     {"get_eval_frame_stats", get_eval_frame_stats, METH_NOARGS, NULL},
     {"get_recursion_depth", get_recursion_depth, METH_NOARGS},

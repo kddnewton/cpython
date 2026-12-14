@@ -1823,6 +1823,18 @@
             break;
         }
 
+        case _CALL_INTRINSIC_N: {
+            JitOptRef *values;
+            values = &stack_pointer[-(INTRINSIC_N_NARGS(oparg))];
+            for (int _i = INTRINSIC_N_NRESULTS(oparg); --_i >= 0;) {
+                values[_i] = sym_new_not_null(ctx);
+            }
+            CHECK_STACK_BOUNDS(-(INTRINSIC_N_NARGS(oparg)) + (INTRINSIC_N_NRESULTS(oparg)));
+            stack_pointer += -(INTRINSIC_N_NARGS(oparg)) + (INTRINSIC_N_NRESULTS(oparg));
+            ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
+            break;
+        }
+
         case _MAKE_HEAP_SAFE: {
             JitOptRef value;
             value = stack_pointer[-1];
